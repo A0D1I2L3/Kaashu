@@ -243,59 +243,90 @@ Future<void> clearPendingSharedUpiImage(String path) async {
 /// would open a second loading dialog and pop the first run's route.
 bool _handlingSharedUpiImage = false;
 
+/// Set when a share arrives while another one is being handled, so the latest
+/// pending image is picked up as soon as the current run finishes.
+bool _sharedUpiRecheckRequested = false;
+
+bool _appIsResumed() {
+  final AppLifecycleState? state = WidgetsBinding.instance.lifecycleState;
+  // A null state means the engine is still starting up; treat it as resumed.
+  return state == null || state == AppLifecycleState.resumed;
+}
+
 /// Called after the app has loaded (and on resume) to handle a UPI screenshot
 /// that was shared into the app via the Android share sheet. Parses the image
 /// and opens the add-transaction form pre-filled with the detected details.
 Future<void> handlePendingSharedUpiImage(BuildContext? context) async {
-  if (_handlingSharedUpiImage) return;
-  final BuildContext? resolvedContext = context ?? navigatorKey.currentContext;
-  if (resolvedContext == null) return;
+  if (_handlingSharedUpiImage) {
+    _sharedUpiRecheckRequested = true;
+    return;
+  }
+  _handlingSharedUpiImage = true;
+  try {
+    do {
+      _sharedUpiRecheckRequested = false;
+      await _processPendingSharedUpiImage(context);
+    } while (_sharedUpiRecheckRequested);
+  } finally {
+    _handlingSharedUpiImage = false;
+  }
+}
+
+Future<void> _processPendingSharedUpiImage(BuildContext? context) async {
+  // A share can arrive while the activity is still waking up from the
+  // background, before the navigator exists or before the app is resumed.
+  // Running OCR at that point silently does nothing, so wait for both.
+  BuildContext? resolvedContext;
+  for (var attempt = 0; attempt < 50; attempt++) {
+    resolvedContext = context ?? navigatorKey.currentContext;
+    if (resolvedContext != null && _appIsResumed()) break;
+    await Future.delayed(const Duration(milliseconds: 100));
+  }
+  if (resolvedContext == null || !_appIsResumed()) return;
+
   print("[UpiScan] handlePendingSharedUpiImage: "
       "scan-on-share=${appStateSettings["scan-upi-on-share"]} "
       "onboarded=${appStateSettings["hasOnboarded"]}");
   if (appStateSettings["scan-upi-on-share"] != true) return;
   if (appStateSettings["hasOnboarded"] != true) return;
 
-  _handlingSharedUpiImage = true;
-  try {
-    while (true) {
-      final String? path = await getPendingSharedUpiImage();
-      print("[UpiScan] pending path: $path");
-      if (path == null) break;
+  while (true) {
+    final String? path = await getPendingSharedUpiImage();
+    print("[UpiScan] pending path: $path");
+    if (path == null) break;
 
-      try {
-        await scanUpiScreenshot(
-          resolvedContext,
-          imagePath: path,
-          onParsed: (upi) async {
-            await pushRoute(
-              resolvedContext,
-              AddTransactionPage(
-                routesToPopAfterDelete: RoutesToPopAfterDelete.None,
-                selectedAmount: upi.amount,
-                selectedIncome: upi.isIncome,
-                selectedTitle: upi.merchantDisplayName,
-                selectedNotes: upi.note,
-                selectedDate: upi.dateTime,
-              ),
-            );
-          },
-        );
-        // The scan either opened the result or showed an error to the user;
-        // in both cases this image has been dealt with.
-        await clearPendingSharedUpiImage(path);
-      } catch (e) {
-        // Keep the image pending so the next resume retries it instead of
-        // making the user share it again.
-        print("[UpiScan] Shared UPI scan failed, retrying on next resume: $e");
-        break;
-      }
-
-      // A newer share may have replaced the pending image while we scanned.
-      final String? next = await getPendingSharedUpiImage();
-      if (next == null || next == path) break;
+    try {
+      await scanUpiScreenshot(
+        resolvedContext,
+        imagePath: path,
+        onParsed: (upi) async {
+          // Do not await the pushed page: the scan guard must be released as
+          // soon as the form is open, not when the user leaves it.
+          pushRoute(
+            resolvedContext,
+            AddTransactionPage(
+              routesToPopAfterDelete: RoutesToPopAfterDelete.None,
+              selectedAmount: upi.amount,
+              selectedIncome: upi.isIncome,
+              selectedTitle: upi.merchantDisplayName,
+              selectedNotes: upi.note,
+              selectedDate: upi.dateTime,
+            ),
+          );
+        },
+      );
+      // The scan either opened the result or showed an error to the user;
+      // in both cases this image has been dealt with.
+      await clearPendingSharedUpiImage(path);
+    } catch (e) {
+      // Keep the image pending so the next resume retries it instead of
+      // making the user share it again.
+      print("[UpiScan] Shared UPI scan failed, retrying on next resume: $e");
+      break;
     }
-  } finally {
-    _handlingSharedUpiImage = false;
+
+    // A newer share may have replaced the pending image while we scanned.
+    final String? next = await getPendingSharedUpiImage();
+    if (next == null || next == path) break;
   }
 }
