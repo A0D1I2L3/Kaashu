@@ -459,39 +459,12 @@ class OnBoardingPageBodyState extends State<OnBoardingPageBody> {
                       label: "lets-go".tr(),
                       onTap: () async {
                         entireAppLoaded = true;
-                        await runAllCloudFunctions(context,
-                            forceSignIn: true);
+                        await runAllCloudFunctions(context);
                         nextNavigation();
                       },
                       expandedLayout: false,
                     ),
                   ),
-                ),
-          getPlatform() == PlatformOS.isIOS
-              ? SizedBox.shrink()
-              : SizedBox(height: 8),
-          getPlatform() == PlatformOS.isIOS
-              ? SizedBox.shrink()
-              : Padding(
-                  padding:
-                      const EdgeInsetsDirectional.symmetric(horizontal: 25),
-                  child: TextFont(
-                    text: "onboarding-info-3".tr(),
-                    textAlign: TextAlign.center,
-                    fontSize: 16,
-                    maxLines: 5,
-                  ),
-                ),
-          getPlatform() == PlatformOS.isIOS
-              ? SizedBox.shrink()
-              : SizedBox(height: 35),
-          getPlatform() == PlatformOS.isIOS
-              ? SizedBox.shrink()
-              : LowKeyButton(
-                  onTap: () {
-                    nextNavigation();
-                  },
-                  text: "continue-without-sign-in".tr(),
                 ),
           // IntrinsicWidth(
           //   child: Button(

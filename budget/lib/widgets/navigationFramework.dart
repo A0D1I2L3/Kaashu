@@ -288,8 +288,7 @@ late bool entireAppLoaded;
 bool runningCloudFunctions = false;
 bool errorSigningInDuringCloud = false;
 bool canSyncData = false;
-Future<bool> runAllCloudFunctions(BuildContext context,
-    {bool forceSignIn = false}) async {
+Future<bool> runAllCloudFunctions(BuildContext context) async {
   print("Running All Cloud Functions");
   runningCloudFunctions = true;
   errorSigningInDuringCloud = false;

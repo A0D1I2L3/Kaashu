@@ -127,6 +127,48 @@ Future<bool> saveFile({
     }
   }
 
+  // On Android, direct writes to shared storage are blocked on Android 11+,
+  // so use the Storage Access Framework instead. The system picker lets the
+  // user save anywhere (Downloads, Files, Google Drive, ...) and grants the app
+  // write access to the chosen location - no sign-in required.
+  if (getPlatform() == PlatformOS.isAndroid && customDirectory == null) {
+    try {
+      final Uint8List bytes = dataStore != null
+          ? Uint8List.fromList(dataStore)
+          : Uint8List.fromList(utf8.encode(dataString!));
+      final String? savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: fileName,
+        fileName: fileName,
+        bytes: bytes,
+      );
+      if (savedPath == null) {
+        // User cancelled the save dialog.
+        return false;
+      }
+      openSnackbar(SnackbarMessage(
+        title: successMessage.tr(),
+        description: savedPath,
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.download_done_outlined
+            : Icons.download_done_rounded,
+        timeout: Duration(milliseconds: 5000),
+      ));
+      return true;
+    } catch (e) {
+      print("Error saving file with the system picker: " + e.toString());
+      // Fall back to the share sheet, which also works with any cloud app.
+      return await saveFile(
+        boxContext: boxContext,
+        dataStore: dataStore,
+        dataString: dataString,
+        fileName: fileName,
+        successMessage: successMessage,
+        errorMessage: errorMessage,
+        shareFile: true,
+      );
+    }
+  }
+
   try {
     String directory = customDirectory ??
         (getPlatform() == PlatformOS.isAndroid
