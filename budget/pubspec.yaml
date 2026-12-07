@@ -15,7 +15,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 5.4.3+416
+version: 5.4.5+417
 
 environment:
   sdk: ">= 3.0.0"
@@ -81,10 +81,11 @@ dependencies:
   visibility_detector: ^0.4.0+2
   confetti: ^0.7.0
   image_picker: ^1.1.2
+  # Local fork of https://github.com/ente/mobile_ocr (commit 0c68f88f) with
+  # OCR performance fixes for the UPI screenshot scanner. See
+  # packages/mobile_ocr-modified/README.md.
   mobile_ocr:
-    git:
-      url: https://github.com/ente/mobile_ocr
-      ref: 0c68f88f20607cfcb10286422860350ccb024acd
+    path: ./packages/mobile_ocr-modified
   image: ^4.2.0
   flutter_displaymode: ^0.6.0
   notification_listener_service: ^0.3.3

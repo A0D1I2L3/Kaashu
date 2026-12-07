@@ -20,10 +20,18 @@ class MainActivity : FlutterFragmentActivity() {
         upiMethodChannel = channel
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                // Peek only: the image stays pending until Dart confirms it
+                // was actually scanned, so a failed/aborted scan can retry on
+                // the next resume instead of forcing the user to re-share it.
                 "getPendingSharedUpiImage" -> {
-                    val path = pendingSharedUpiImagePath
-                    pendingSharedUpiImagePath = null
-                    result.success(path)
+                    result.success(pendingSharedUpiImagePath)
+                }
+                "clearPendingSharedUpiImage" -> {
+                    val path = call.argument<String>("path")
+                    if (path == null || pendingSharedUpiImagePath == path) {
+                        pendingSharedUpiImagePath = null
+                    }
+                    result.success(null)
                 }
                 else -> result.notImplemented()
             }

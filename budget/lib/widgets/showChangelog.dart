@@ -26,6 +26,11 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 5.4.5
+    UPI screenshot OCR is much faster
+    Fixed the UPI share-to-Kaashu flow getting stuck
+    Shared UPI screenshots are no longer lost if a scan fails
+    Re-scanning the same screenshot reuses the OCR result
     < 5.3.5
     When All Spending page opened from other means, correct date range applied
     Improve performance of heatmap homepage section

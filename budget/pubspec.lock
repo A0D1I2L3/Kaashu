@@ -959,11 +959,9 @@ packages:
   mobile_ocr:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "0c68f88f20607cfcb10286422860350ccb024acd"
-      resolved-ref: "0c68f88f20607cfcb10286422860350ccb024acd"
-      url: "https://github.com/ente/mobile_ocr"
-    source: git
+      path: "packages/mobile_ocr-modified"
+      relative: true
+    source: path
     version: "1.0.0"
   nested:
     dependency: transitive

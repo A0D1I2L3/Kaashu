@@ -8,8 +8,6 @@
 
 Kaashu is a fork of the [Cashew](https://github.com/jameskokoska/Cashew) expense tracker, rebuilt with a focus on privacy and UPI-centric features for Indian users. Built with **Flutter** and [Drift](https://drift.simonbinder.dev/) (SQLite).
 
-> **Current status:** Kaashu is currently in development. The application is functional for testing, but **only debug builds are currently supported**. Release builds are still being worked on and should not be considered production-ready.
-
 ---
 
 ## Features
@@ -63,31 +61,6 @@ Kaashu is a fork of the [Cashew](https://github.com/jameskokoska/Cashew) expense
 
 ---
 
-## Current Development Status
-
-Kaashu is currently in active development.
-
-The core application and UPI screenshot scanning workflow are functional, but several areas still require work before a stable release can be provided.
-
-**Current build status:**
-
-* Android debug builds are currently working.
-* Release builds are still under development and testing.
-* UPI OCR is functional but requires further optimization and accuracy improvements.
-* Production release testing has not yet been completed.
-
-### TODO
-
-* [ ] Fix and stabilize release builds.
-* [ ] Improve UPI OCR processing speed.
-* [ ] Improve OCR accuracy across different UPI apps and screenshot formats.
-* [ ] Improve handling of OCR errors, particularly amount extraction.
-* [ ] Improve merchant, UPI ID, date, and transaction type extraction.
-* [ ] Expand testing across different UPI applications and screenshot layouts.
-* [ ] Complete release-build testing and stability checks.
-
----
-
 ## Getting Started
 
 ### Prerequisites
@@ -119,19 +92,17 @@ flutter build apk --release
 flutter build appbundle --release
 ```
 
-**Note:** Debug builds are currently the recommended way to run Kaashu. Release builds are still under development.
-
 Release builds are signed with your own keystore — `budget/android/build.gradle` reads `budget/android/key.properties` if present with `keyAlias`, `keyPassword`, `storeFile`, and `storePassword`. Without it, Gradle falls back to debug signing.
 
 ---
 
 ## Platform Support
 
-| Platform | Status                        |
-| -------- | ----------------------------- |
-| Android  | Development / Debug supported |
-| Web      | Development                   |
-| iOS      | Removed                       |
+| Platform | Status                               |
+| -------- | ------------------------------------ |
+| Android  | Supported                            |
+| Web      | Development                          |
+| iOS      | Removed                              |
 
 ---
 
@@ -175,6 +146,7 @@ This repository includes modified versions of discontinued packages:
 
 * [implicitly_animated_reorderable_list](https://pub.dev/packages/implicitly_animated_reorderable_list)
 * [sliding_sheet](https://pub.dev/packages/sliding_sheet)
+* [mobile_ocr](https://github.com/ente/mobile_ocr) (fork with OCR performance fixes, see `budget/packages/mobile_ocr-modified/README.md`)
 
 ### Code conventions
 
@@ -193,15 +165,29 @@ Find the device IP under `About Phone` → `Status Information` → `IP Address`
 
 ### Publishing a release
 
-1. Complete the remaining release and OCR work.
-2. Bump the version in `budget/pubspec.yaml`.
-3. Create and push a version tag:
+1. Bump the version in `budget/pubspec.yaml` (`version: <name>+<build>`).
+2. Build the release APK:
 
    ```bash
-   git tag <version>
-   git push origin <version>
+   cd budget
+   flutter build apk --release
    ```
-4. Create the GitHub release and upload the binaries.
+
+3. Commit, tag, and push:
+
+   ```bash
+   git tag v<version>
+   git push origin main
+   git push origin v<version>
+   ```
+
+4. Create the GitHub release with the APK attached:
+
+   ```bash
+   gh release create v<version> \
+     budget/build/app/outputs/flutter-apk/app-release.apk \
+     --title v<version> --notes "<release notes>"
+   ```
 
 ---
 
