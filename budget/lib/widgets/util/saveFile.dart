@@ -129,8 +129,7 @@ Future<bool> saveFile({
 
   // On Android, direct writes to shared storage are blocked on Android 11+,
   // so use the Storage Access Framework instead. The system picker lets the
-  // user save anywhere (Downloads, Files, Google Drive, ...) and grants the app
-  // write access to the chosen location - no sign-in required.
+  // user choose a location and grants the app write access to it.
   if (getPlatform() == PlatformOS.isAndroid && customDirectory == null) {
     try {
       final Uint8List bytes = dataStore != null

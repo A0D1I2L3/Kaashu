@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 6.0.0
+    Removed the leftover sign-in prompt from onboarding
+    Backups are saved through the system file picker on Android
     < 5.4.5
     UPI screenshot OCR is much faster (about 1-2 seconds per screenshot)
     Fixed the UPI share-to-Kaashu flow getting stuck

@@ -5,6 +5,7 @@ import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/debugPage.dart';
 import 'package:budget/pages/detailedChangelogPage.dart';
 import 'package:budget/pages/onBoardingPage.dart';
+import 'package:budget/struct/checkForUpdates.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/languageMap.dart';
 import 'package:budget/struct/settings.dart';
@@ -710,6 +711,53 @@ class SpreadExpandFlex extends StatelessWidget {
   }
 }
 
+/// Checks GitHub for a newer Kaashu release and shows the result.
+Future<void> checkForUpdatesFlow(BuildContext context) async {
+  final dynamic result = await openLoadingPopupTryCatch(
+    () => checkForUpdates(),
+    context: context,
+  );
+  if (result is! UpdateCheckResult) return;
+  if (!context.mounted) return;
+
+  if (result.updateAvailable) {
+    openPopup(
+      context,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.system_update_alt_outlined
+          : Icons.system_update_alt_rounded,
+      title: "update-available".tr(),
+      description: "update-available-description".tr(namedArgs: {
+        "version": result.latestVersion,
+      }),
+      onSubmit: () {
+        popRoute(context);
+        openUrl(result.releaseUrl);
+      },
+      onSubmitLabel: "update".tr(),
+      onCancel: () {
+        popRoute(context);
+      },
+      onCancelLabel: "cancel".tr(),
+    );
+  } else {
+    openPopup(
+      context,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.check_circle_outlined
+          : Icons.check_circle_rounded,
+      title: "up-to-date".tr(),
+      description: "up-to-date-description".tr(namedArgs: {
+        "version": result.currentVersion,
+      }),
+      onSubmit: () {
+        popRoute(context);
+      },
+      onSubmitLabel: "ok".tr(),
+    );
+  }
+}
+
 void showChangelogForce(BuildContext context) {
   showChangelog(
     context,
@@ -829,6 +877,16 @@ class AboutLinks extends StatelessWidget {
                   ? Icons.rate_review_outlined
                   : Icons.rate_review_rounded,
               text: "feedback".tr(),
+            ),
+            const HorizontalBreak(padding: EdgeInsetsDirectional.zero),
+            _buildTappable(
+              context: context,
+              isExternalLink: false,
+              onTap: () => checkForUpdatesFlow(context),
+              icon: appStateSettings["outlinedIcons"]
+                  ? Icons.system_update_alt_outlined
+                  : Icons.system_update_alt_rounded,
+              text: "check-for-updates".tr(),
             ),
             const HorizontalBreak(padding: EdgeInsetsDirectional.zero),
             _buildTappable(

@@ -97,7 +97,7 @@ class InMemoryWebStorage implements DriftWebStorage {
 // When uploading sync backups from web
 // There are also issues with putting a sync db in a temp
 // indexedDb from the bin2str.encode(Uint8List.fromList(dataStore))
-// when loading a file from GDrive
+// when loading a file from a cloud provider
 // https://github.com/simolus3/drift/issues/207
 //
 // Some things to try? When loading a sync backup, use the indexedDb only for sync backups
