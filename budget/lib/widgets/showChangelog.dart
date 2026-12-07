@@ -26,6 +26,8 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 6.0.1
+    Fixed shared UPI screenshots being ignored when the app was in the background
     < 6.0.0
     Removed the leftover sign-in prompt from onboarding
     Backups are saved through the system file picker on Android
