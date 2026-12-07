@@ -27,7 +27,7 @@ import 'listItem.dart';
 String getChangelogString() {
   return """
     < 5.4.5
-    UPI screenshot OCR is much faster
+    UPI screenshot OCR is much faster (about 1-2 seconds per screenshot)
     Fixed the UPI share-to-Kaashu flow getting stuck
     Shared UPI screenshots are no longer lost if a scan fails
     Re-scanning the same screenshot reuses the OCR result
